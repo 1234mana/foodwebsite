@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlameDash — Legendary Food Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --fire:#FF3D00;--fire2:#FF8C00;--gold:#FFD700;
+  --ink:#08090A;--ink2:#111416;--ink3:#1A1E22;
+  --smoke:#2A2F35;--ash:#3D4349;
+  --fog:#6B7280;--mist:#9CA3AF;--ghost:#D1D5DB;
+  --cream:#FDF6EC;
+  --r: 'Bebas Neue',sans-serif;
+  --s: 'Cormorant Garamond',serif;
+  --m: 'Space Mono',monospace;
+}
+
+html{scroll-behavior:smooth;}
+body{font-family:var(--s);background:var(--ink);color:var(--cream);overflow-x:hidden;cursor:none;}
+
+/* CUSTOM CURSOR */
+#cursor{position:fixed;width:12px;height:12px;background:var(--fire);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.2s,height 0.2s,background 0.2s;mix-blend-mode:difference;}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(255,61,0,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.12s ease,width 0.3s,height 0.3s,opacity 0.3s;}
+body:hover #cursor-ring{opacity:1;}
+
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ══════════════════════════════════
+   NAV
+══════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  padding:0 5%;height:72px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(8,9,10,0.95),transparent);
+}
+.logo{
+  font-family:var(--r);font-size:28px;letter-spacing:2px;
+  color:var(--cream);cursor:pointer;
+  display:flex;align-items:center;gap:2px;
+}
+.logo .fire-letter{color:var(--fire);text-shadow:0 0 20px rgba(255,61,0,0.6);}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none;}
+.nav-links a{
+  font-family:var(--m);font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--fog);text-decoration:none;cursor:pointer;
+  transition:color 0.3s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;
+  background:var(--fire);transition:width 0.3s;
+}
+.nav-links a:hover{color:var(--cream);}
+.nav-links a:hover::after{width:100%;}
+.nav-right{display:flex;align-items:center;gap:12px;}
+
+.btn-outline{
+  background:transparent;border:1px solid var(--ash);border-radius:4px;
+  color:var(--ghost);padding:9px 20px;font-family:var(--m);font-size:11px;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;
+  transition:border-color 0.3s,color 0.3s,background 0.3s;
+}
+.btn-outline:hover{border-color:var(--fire);color:var(--cream);background:rgba(255,61,0,0.08);}
+
+.btn-fire{
+  background:var(--fire);border:none;border-radius:4px;
+  color:white;padding:10px 22px;font-family:var(--m);font-size:11px;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;
+  transition:background 0.3s,box-shadow 0.3s;
+  box-shadow:0 0 0 rgba(255,61,0,0);
+}
+.btn-fire:hover{background:#e63600;box-shadow:0 4px 20px rgba(255,61,0,0.4);}
+
+.cart-pill{
+  display:flex;align-items:center;gap:10px;
+  background:var(--ink3);border:1px solid var(--ash);border-radius:100px;
+  padding:8px 16px 8px 12px;cursor:pointer;
+  transition:border-color 0.3s,box-shadow 0.3s;
+}
+.cart-pill:hover{border-color:var(--fire);box-shadow:0 0 16px rgba(255,61,0,0.2);}
+.cart-pill span{font-family:var(--m);font-size:11px;letter-spacing:1px;color:var(--ghost);}
+.cart-badge{
+  background:var(--fire);color:white;font-family:var(--m);
+  font-size:10px;font-weight:700;min-width:18px;height:18px;
+  border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;
+}
+
+/* ══════════════════════════════════
+   HERO
+══════════════════════════════════ */
+.hero{
+  min-height:100vh;
+  background:var(--ink);
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;
+}
+
+/* animated grain */
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:0.6;
+}
+
+/* radial fire glow */
+.hero-glow{
+  position:absolute;width:900px;height:900px;
+  background:radial-gradient(circle,rgba(255,61,0,0.12) 0%,rgba(255,140,0,0.06) 35%,transparent 65%);
+  top:50%;right:-200px;transform:translateY(-50%);
+  animation:glowPulse 4s ease-in-out infinite;
+  pointer-events:none;z-index:0;
+}
+@keyframes glowPulse{0%,100%{opacity:0.8;transform:translateY(-50%) scale(1);}50%{opacity:1;transform:translateY(-50%) scale(1.08);}}
+
+.hero-content{
+  position:relative;z-index:2;
+  padding:120px 5% 80px;
+  width:60%;
+  animation:heroIn 1s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+@keyframes heroIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--m);font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--fire);margin-bottom:28px;
+  animation:heroIn 1s 0.1s cubic-bezier(0.16,1,0.3,1) backwards;
+}
+.pulse-dot{width:6px;height:6px;background:var(--fire);border-radius:50%;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,61,0,0.5);}50%{opacity:0.6;box-shadow:0 0 0 6px rgba(255,61,0,0);}}
+
+.hero h1{
+  font-family:var(--r);
+  font-size:clamp(80px,12vw,160px);
+  line-height:0.88;letter-spacing:2px;
+  color:var(--cream);
+  margin-bottom:32px;
+  animation:heroIn 1s 0.15s cubic-bezier(0.16,1,0.3,1) backwards;
+}
+.hero h1 .fire-word{
+  -webkit-text-stroke:2px var(--fire);
+  color:transparent;
+  text-shadow:none;
+  display:inline-block;
+  animation:fireWord 3s ease-in-out infinite;
+}
+@keyframes fireWord{
+  0%,100%{-webkit-text-stroke-color:var(--fire);filter:drop-shadow(0 0 0px rgba(255,61,0,0));}
+  50%{-webkit-text-stroke-color:#FF8C00;filter:drop-shadow(0 0 12px rgba(255,140,0,0.6));}
+}
+
+.hero-desc{
+  font-family:var(--s);font-size:20px;font-style:italic;
+  color:var(--fog);line-height:1.6;max-width:480px;
+  margin-bottom:44px;
+  animation:heroIn 1s 0.2s cubic-bezier(0.16,1,0.3,1) backwards;
+}
+.hero-desc strong{color:var(--ghost);font-style:normal;}
+
+.hero-actions{
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  animation:heroIn 1s 0.25s cubic-bezier(0.16,1,0.3,1) backwards;
+}
+
+.cta-main{
+  display:inline-flex;align-items:center;gap:14px;
+  background:var(--fire);color:white;
+  padding:18px 36px;border-radius:4px;
+  font-family:var(--r);font-size:22px;letter-spacing:2px;
+  text-decoration:none;border:none;cursor:pointer;
+  transition:transform 0.2s,box-shadow 0.3s;
+  box-shadow:0 4px 0 #a02200,0 8px 30px rgba(255,61,0,0.3);
+}
+.cta-main:hover{transform:translateY(-2px);box-shadow:0 6px 0 #a02200,0 14px 40px rgba(255,61,0,0.4);}
+.cta-main:active{transform:translateY(1px);box-shadow:0 2px 0 #a02200,0 4px 16px rgba(255,61,0,0.3);}
+
+.cta-ghost{
+  display:inline-flex;align-items:center;gap:10px;
+  color:var(--ghost);font-family:var(--m);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;
+  padding-bottom:2px;border-bottom:1px solid var(--ash);
+  transition:color 0.3s,border-color 0.3s;
+}
+.cta-ghost:hover{color:var(--cream);border-color:var(--ghost);}
+
+.hero-stats{
+  display:flex;gap:0;margin-top:60px;
+  animation:heroIn 1s 0.3s cubic-bezier(0.16,1,0.3,1) backwards;
+}
+.hero-stat{
+  padding:24px 32px;border-left:1px solid var(--ash);
+}
+.hero-stat:first-child{border-left:none;padding-left:0;}
+.stat-n{font-family:var(--r);font-size:44px;letter-spacing:1px;color:var(--cream);line-height:1;}
+.stat-l{font-family:var(--m);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--fog);margin-top:4px;}
+
+/* FLOATING FOOD CARDS */
+.hero-cards{
+  position:absolute;right:4%;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:14px;z-index:2;
+  width:300px;
+  animation:heroIn 1s 0.35s cubic-bezier(0.16,1,0.3,1) backwards;
+}
+.float-card{
+  background:var(--ink3);border:1px solid var(--ash);border-radius:16px;
+  padding:16px 18px;display:flex;align-items:center;gap:14px;
+  backdrop-filter:blur(10px);
+  transition:border-color 0.3s,transform 0.3s;
+  animation:float 5s ease-in-out infinite;
+}
+.float-card:nth-child(2){animation-delay:-1.8s;margin-left:24px;}
+.float-card:nth-child(3){animation-delay:-3.5s;}
+.float-card:hover{border-color:var(--fire);transform:translateX(-4px);}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.float-card:nth-child(2):hover{transform:translateX(-4px);}
+.fc-emoji{font-size:32px;flex-shrink:0;}
+.fc-info{flex:1;}
+.fc-name{font-family:var(--s);font-size:14px;font-weight:600;color:var(--cream);}
+.fc-sub{font-family:var(--m);font-size:10px;color:var(--fog);margin-top:2px;letter-spacing:0.5px;}
+.fc-price{font-family:var(--r);font-size:22px;color:var(--fire);}
+.live-chip{
+  position:absolute;top:-36px;right:12px;
+  background:var(--ink2);border:1px solid var(--fire);
+  border-radius:100px;padding:5px 12px;
+  font-family:var(--m);font-size:10px;letter-spacing:1.5px;
+  color:var(--fire);display:flex;align-items:center;gap:6px;
+  white-space:nowrap;
+}
+
+/* MARQUEE */
+.marquee-strip{
+  background:var(--fire);padding:14px 0;overflow:hidden;
+  display:flex;gap:0;
+}
+.marquee-inner{
+  display:flex;gap:0;
+  animation:marquee 18s linear infinite;
+  white-space:nowrap;
+}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.marquee-item{
+  font-family:var(--r);font-size:20px;letter-spacing:2px;
+  color:white;padding:0 40px;opacity:0.9;
+  display:inline-flex;align-items:center;gap:20px;
+}
+.marquee-sep{color:rgba(255,255,255,0.4);font-size:14px;}
+
+/* ══════════════════════════════════
+   CATEGORIES
+══════════════════════════════════ */
+.section{padding:80px 5%;}
+
+.section-label{
+  font-family:var(--m);font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--fire);margin-bottom:10px;
+  display:flex;align-items:center;gap:12px;
+}
+.section-label::after{content:'';flex:0 0 40px;height:1px;background:var(--fire);}
+.section-title{
+  font-family:var(--r);font-size:clamp(42px,6vw,72px);
+  letter-spacing:2px;color:var(--cream);line-height:0.95;
+}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:48px;}
+
+.see-all{
+  font-family:var(--m);font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--fog);text-decoration:none;cursor:pointer;
+  display:flex;align-items:center;gap:10px;padding-bottom:4px;
+  border-bottom:1px solid var(--ash);transition:color 0.3s,border-color 0.3s;
+}
+.see-all:hover{color:var(--fire);border-color:var(--fire);}
+
+.cat-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;
+}
+.cat-card{
+  background:var(--ink3);border:1px solid var(--ash);border-radius:12px;
+  padding:28px 16px;text-align:center;cursor:pointer;
+  transition:background 0.3s,border-color 0.3s,transform 0.3s;
+  position:relative;overflow:hidden;
+}
+.cat-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(255,61,0,0.15),transparent 60%);
+  opacity:0;transition:opacity 0.3s;
+}
+.cat-card:hover::before{opacity:1;}
+.cat-card:hover{border-color:var(--fire);transform:translateY(-5px);}
+.cat-icon{font-size:38px;margin-bottom:12px;display:block;}
+.cat-name{font-family:var(--r);font-size:18px;letter-spacing:1px;color:var(--cream);}
+.cat-count{font-family:var(--m);font-size:10px;color:var(--fog);margin-top:4px;letter-spacing:1px;}
+
+/* ══════════════════════════════════
+   PROMO BAND
+══════════════════════════════════ */
+.promo-band{
+  margin:0 5%;border-radius:16px;overflow:hidden;
+  background:var(--ink3);border:1px solid var(--ash);
+  display:grid;grid-template-columns:1fr auto auto;align-items:center;
+  gap:0;margin-bottom:80px;
+}
+.promo-left{
+  padding:48px 48px;
+  background:linear-gradient(135deg,rgba(255,61,0,0.08),transparent);
+}
+.promo-tag{
+  font-family:var(--m);font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.promo-h{
+  font-family:var(--r);font-size:clamp(36px,4vw,54px);
+  letter-spacing:2px;color:var(--cream);line-height:0.95;margin-bottom:10px;
+}
+.promo-p{font-family:var(--s);font-size:16px;color:var(--fog);font-style:italic;}
+.promo-code-box{
+  padding:48px 40px;border-left:1px solid var(--ash);text-align:center;
+}
+.code-label{font-family:var(--m);font-size:10px;letter-spacing:2px;color:var(--fog);margin-bottom:8px;text-transform:uppercase;}
+.code-val{
+  font-family:var(--r);font-size:36px;letter-spacing:4px;color:var(--gold);
+  border:1.5px dashed rgba(255,215,0,0.3);padding:10px 20px;border-radius:8px;
+}
+.promo-cta{padding:48px 48px;}
+.promo-cta .cta-main{font-size:18px;padding:16px 28px;white-space:nowrap;}
+
+/* ══════════════════════════════════
+   RESTAURANTS
+══════════════════════════════════ */
+.rest-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px;
+}
+.rest-card{
+  background:var(--ink3);position:relative;overflow:hidden;cursor:pointer;
+  transition:z-index 0.1s;
+}
+.rest-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,9,10,0.9) 0%,rgba(8,9,10,0.2) 50%,transparent 100%);
+  transition:opacity 0.4s;
+}
+.rc-img{
+  width:100%;height:240px;
+  display:flex;align-items:center;justify-content:center;font-size:72px;
+  background:var(--ink2);
+  transition:transform 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.rest-card:hover .rc-img{transform:scale(1.06);}
+.rc-body{
+  position:absolute;bottom:0;left:0;right:0;z-index:2;
+  padding:20px 22px;
+  transform:translateY(4px);transition:transform 0.3s;
+}
+.rest-card:hover .rc-body{transform:translateY(0);}
+.rc-promo{
+  display:inline-block;
+  background:var(--fire);color:white;
+  font-family:var(--m);font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  padding:4px 10px;border-radius:3px;margin-bottom:10px;
+}
+.rc-name{font-family:var(--r);font-size:28px;letter-spacing:1px;color:var(--cream);}
+.rc-meta{
+  display:flex;align-items:center;gap:12px;margin-top:8px;
+  font-family:var(--m);font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.5);
+}
+.rc-rating{color:var(--gold);}
+.rc-tag{
+  background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);
+  padding:3px 8px;border-radius:3px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
+}
+
+/* ══════════════════════════════════
+   HOW IT WORKS
+══════════════════════════════════ */
+.how-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;
+  background:var(--ash);border:1px solid var(--ash);border-radius:12px;overflow:hidden;
+  margin-top:48px;
+}
+.how-card{
+  background:var(--ink3);padding:40px 32px;
+  transition:background 0.3s;position:relative;
+}
+.how-card:hover{background:var(--ink2);}
+.how-num{
+  font-family:var(--r);font-size:80px;letter-spacing:-2px;
+  color:var(--ash);line-height:1;margin-bottom:8px;
+  position:relative;
+}
+.how-num-inner{
+  position:absolute;inset:0;
+  font-size:80px;color:transparent;
+  -webkit-text-stroke:1px var(--fire);opacity:0.3;
+  transition:opacity 0.3s;
+}
+.how-card:hover .how-num-inner{opacity:0.7;}
+.how-icon{font-size:28px;margin-bottom:16px;display:block;}
+.how-title{font-family:var(--r);font-size:24px;letter-spacing:1px;color:var(--cream);margin-bottom:10px;}
+.how-desc{font-family:var(--s);font-size:15px;color:var(--fog);line-height:1.6;font-style:italic;}
+
+/* ══════════════════════════════════
+   FOOTER
+══════════════════════════════════ */
+footer{
+  background:var(--ink2);border-top:1px solid var(--ash);
+  padding:64px 5% 32px;
+}
+.footer-top{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;
+  padding-bottom:48px;border-bottom:1px solid var(--ash);margin-bottom:32px;
+}
+.footer-brand .logo{margin-bottom:14px;display:block;font-size:26px;}
+.footer-brand p{font-family:var(--s);font-size:15px;font-style:italic;color:var(--fog);line-height:1.7;max-width:280px;}
+.footer-col h4{font-family:var(--m);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--fog);margin-bottom:18px;}
+.footer-col a{display:block;font-family:var(--s);font-size:16px;color:var(--ash);text-decoration:none;margin-bottom:10px;transition:color 0.2s;cursor:pointer;}
+.footer-col a:hover{color:var(--cream);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;}
+.footer-copy{font-family:var(--m);font-size:10px;letter-spacing:2px;color:var(--fog);}
+
+/* ══════════════════════════════════
+   CART SIDEBAR
+══════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(8,9,10,0.7);z-index:400;opacity:0;pointer-events:none;transition:opacity 0.3s;backdrop-filter:blur(4px);}
+.overlay.open{opacity:1;pointer-events:all;}
+.cart-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:420px;max-width:95vw;
+  background:var(--ink2);border-left:1px solid var(--ash);
+  z-index:401;transform:translateX(100%);
+  transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  display:flex;flex-direction:column;
+}
+.cart-drawer.open{transform:translateX(0);}
+.cd-head{
+  padding:24px 24px 20px;border-bottom:1px solid var(--ash);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.cd-head h3{font-family:var(--r);font-size:28px;letter-spacing:2px;color:var(--cream);}
+.x-btn{
+  background:var(--ink3);border:1px solid var(--ash);border-radius:8px;
+  width:36px;height:36px;color:var(--fog);font-size:16px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:border-color 0.2s,color 0.2s;
+}
+.x-btn:hover{border-color:var(--fire);color:var(--cream);}
+.cd-body{flex:1;overflow-y:auto;padding:16px 24px;}
+.cd-empty{text-align:center;padding:60px 20px;color:var(--fog);}
+.cd-empty-icon{font-size:52px;margin-bottom:16px;}
+.cd-empty p{font-family:var(--s);font-size:17px;font-style:italic;}
+.cd-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.cd-item:last-child{border-bottom:none;}
+.cdi-e{
+  font-size:28px;background:var(--ink3);border-radius:10px;
+  width:50px;height:50px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.cdi-info{flex:1;}
+.cdi-name{font-family:var(--s);font-size:15px;font-weight:600;color:var(--cream);}
+.cdi-price{font-family:var(--r);font-size:18px;color:var(--fire);margin-top:2px;}
+.cdi-qty{display:flex;align-items:center;gap:10px;}
+.q-btn{
+  background:var(--ink3);border:1px solid var(--ash);border-radius:6px;
+  width:28px;height:28px;font-size:16px;color:var(--ghost);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:border-color 0.2s;
+}
+.q-btn:hover{border-color:var(--fire);color:var(--cream);}
+.q-n{font-family:var(--m);font-size:13px;color:var(--cream);min-width:16px;text-align:center;}
+.cd-foot{padding:16px 24px 24px;border-top:1px solid var(--ash);flex-shrink:0;}
+.sum-row{display:flex;justify-content:space-between;font-family:var(--m);font-size:11px;letter-spacing:1px;color:var(--fog);margin-bottom:10px;}
+.sum-row.tot{
+  font-size:13px;color:var(--cream);letter-spacing:2px;
+  border-top:1px solid var(--ash);padding-top:12px;margin-top:4px;
+}
+.checkout-btn{
+  width:100%;background:var(--fire);border:none;border-radius:8px;
+  padding:16px;color:white;
+  font-family:var(--r);font-size:22px;letter-spacing:2px;cursor:pointer;
+  margin-top:16px;transition:background 0.3s,box-shadow 0.3s;
+  box-shadow:0 4px 0 #a02200;
+}
+.checkout-btn:hover{background:#e63600;box-shadow:0 6px 0 #a02200,0 10px 30px rgba(255,61,0,0.3);}
+
+/* ══════════════════════════════════
+   AUTH MODAL
+══════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(8,9,10,0.8);z-index:500;
+  opacity:0;pointer-events:none;transition:opacity 0.3s;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(6px);
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--ink2);border:1px solid var(--ash);border-radius:16px;
+  width:460px;max-width:100%;padding:40px;position:relative;
+  transform:scale(0.95) translateY(16px);transition:transform 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+.modal-overlay.open .modal{transform:scale(1) translateY(0);}
+.modal-x{
+  position:absolute;top:18px;right:18px;
+  background:var(--ink3);border:1px solid var(--ash);border-radius:8px;
+  width:34px;height:34px;color:var(--fog);font-size:15px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:border-color 0.2s;
+}
+.modal-x:hover{border-color:var(--fire);color:var(--cream);}
+.modal-logo{font-family:var(--r);font-size:22px;letter-spacing:2px;color:var(--cream);margin-bottom:4px;}
+.modal-logo span{color:var(--fire);}
+.modal h2{font-family:var(--r);font-size:36px;letter-spacing:2px;color:var(--cream);margin-bottom:4px;}
+.modal-sub{font-family:var(--s);font-size:16px;color:var(--fog);font-style:italic;margin-bottom:28px;}
+.auth-tabs{display:flex;background:var(--ink3);border-radius:8px;padding:4px;margin-bottom:24px;}
+.a-tab{
+  flex:1;border:none;border-radius:6px;padding:10px;
+  font-family:var(--m);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;background:transparent;color:var(--fog);transition:background 0.2s,color 0.2s;
+}
+.a-tab.active{background:var(--fire);color:white;}
+.fg{margin-bottom:16px;}
+.fl{font-family:var(--m);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--fog);margin-bottom:8px;display:block;}
+.fi{
+  width:100%;background:var(--ink3);border:1px solid var(--ash);border-radius:8px;
+  padding:12px 16px;font-family:var(--s);font-size:16px;color:var(--cream);outline:none;
+  transition:border-color 0.3s;
+}
+.fi::placeholder{color:var(--ash);}
+.fi:focus{border-color:var(--fire);}
+.fs{
+  width:100%;background:var(--fire);border:none;border-radius:8px;
+  padding:14px;color:white;font-family:var(--r);font-size:22px;letter-spacing:2px;
+  cursor:pointer;margin-top:4px;transition:background 0.3s;
+}
+.fs:hover{background:#e63600;}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;font-family:var(--m);font-size:10px;letter-spacing:2px;color:var(--fog);}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--ash);}
+.g-btn{
+  width:100%;background:var(--ink3);border:1px solid var(--ash);border-radius:8px;
+  padding:13px;font-family:var(--m);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--ghost);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:border-color 0.3s,color 0.3s;
+}
+.g-btn:hover{border-color:var(--ghost);color:var(--cream);}
+.auth-note{text-align:center;font-family:var(--m);font-size:10px;letter-spacing:1px;color:var(--fog);margin-top:16px;}
+.auth-note a{color:var(--fire);cursor:pointer;}
+
+/* ══════════════════════════════════
+   MENU PAGE
+══════════════════════════════════ */
+#menuPage{padding-top:72px;min-height:100vh;}
+.menu-hero{
+  background:var(--ink2);padding:60px 5%;
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:40px;
+  border-bottom:1px solid var(--ash);position:relative;overflow:hidden;
+}
+.menu-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 80% 50%,rgba(255,61,0,0.08),transparent 60%);
+  pointer-events:none;
+}
+.mh-back{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--m);font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--fog);background:var(--ink3);border:1px solid var(--ash);border-radius:6px;
+  padding:10px 16px;cursor:pointer;transition:border-color 0.2s,color 0.2s;
+  position:absolute;top:24px;left:5%;
+}
+.mh-back:hover{border-color:var(--fire);color:var(--cream);}
+.mh-emoji{
+  font-size:80px;width:130px;height:130px;
+  background:var(--ink3);border:1px solid var(--ash);border-radius:20px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  margin-top:32px;
+}
+.mh-info{margin-top:32px;}
+.mh-info h1{font-family:var(--r);font-size:clamp(44px,6vw,80px);letter-spacing:2px;color:var(--cream);line-height:0.9;margin-bottom:16px;}
+.mh-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--m);font-size:10px;letter-spacing:1.5px;color:var(--fog);}
+.mh-rating{color:var(--gold);}
+.mh-badge{background:var(--fire);color:white;padding:3px 10px;border-radius:3px;font-size:9px;letter-spacing:2px;text-transform:uppercase;}
+
+.menu-body{
+  display:grid;grid-template-columns:200px 1fr;gap:40px;
+  padding:40px 5%;
+}
+.menu-sidebar{position:sticky;top:92px;height:fit-content;}
+.msb-label{font-family:var(--m);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--fog);margin-bottom:12px;}
+.msb-list{list-style:none;display:flex;flex-direction:column;gap:2px;}
+.msb-item{
+  font-family:var(--r);font-size:18px;letter-spacing:1px;color:var(--fog);
+  padding:10px 14px;border-radius:6px;cursor:pointer;
+  transition:background 0.2s,color 0.2s;border-left:2px solid transparent;
+}
+.msb-item:hover,.msb-item.active{
+  color:var(--cream);background:rgba(255,61,0,0.08);border-left-color:var(--fire);
+}
+.menu-cats{display:flex;flex-direction:column;gap:48px;}
+.mc-title{
+  font-family:var(--r);font-size:clamp(28px,4vw,44px);letter-spacing:2px;color:var(--cream);
+  margin-bottom:20px;padding-bottom:14px;
+  border-bottom:1px solid var(--ash);
+  display:flex;align-items:center;gap:14px;
+}
+.mc-title::before{content:'';width:4px;height:40px;background:var(--fire);border-radius:2px;flex-shrink:0;}
+.menu-items-list{display:flex;flex-direction:column;gap:3px;}
+.mi{
+  background:var(--ink3);border:1px solid transparent;border-radius:12px;
+  padding:20px 22px;display:flex;align-items:center;gap:18px;
+  transition:border-color 0.3s,background 0.3s;cursor:default;
+}
+.mi:hover{border-color:rgba(255,61,0,0.3);background:rgba(255,61,0,0.04);}
+.mi-emo{
+  font-size:38px;background:var(--ink2);border-radius:10px;
+  width:64px;height:64px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mi-info{flex:1;}
+.mi-name{font-family:var(--r);font-size:20px;letter-spacing:1px;color:var(--cream);}
+.mi-desc{font-family:var(--s);font-size:14px;color:var(--fog);font-style:italic;line-height:1.5;margin:4px 0 8px;}
+.mi-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.itag{font-family:var(--m);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 8px;border-radius:3px;}
+.t-veg{background:rgba(52,211,153,0.1);color:#34D399;border:1px solid rgba(52,211,153,0.2);}
+.t-spicy{background:rgba(255,61,0,0.1);color:var(--fire);border:1px solid rgba(255,61,0,0.2);}
+.t-best{background:rgba(255,215,0,0.1);color:var(--gold);border:1px solid rgba(255,215,0,0.2);}
+.mi-right{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex-shrink:0;}
+.mi-price{font-family:var(--r);font-size:28px;letter-spacing:1px;color:var(--cream);}
+.mi-add{
+  background:transparent;border:1px solid var(--fire);border-radius:6px;
+  color:var(--fire);padding:9px 20px;
+  font-family:var(--r);font-size:16px;letter-spacing:1px;cursor:pointer;
+  transition:background 0.2s,color 0.2s,box-shadow 0.2s;white-space:nowrap;
+}
+.mi-add:hover{background:var(--fire);color:white;box-shadow:0 4px 16px rgba(255,61,0,0.3);}
+.mi-add.added{background:var(--fire);color:white;}
+
+@media(max-width:900px){
+  .hero-cards{display:none;}
+  .hero-content{width:100%;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+  nav{padding:0 4%;}
+  .nav-links{display:none;}
+  .promo-band{grid-template-columns:1fr;margin:0 4% 60px;}
+  .promo-code-box,.promo-cta{border-left:none;border-top:1px solid var(--ash);}
+  .menu-body{grid-template-columns:1fr;}
+  .menu-sidebar{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('home')"><span class="fire-letter">F</span>LAME<span class="fire-letter">D</span>ASH</div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')">Home</a></li>
+    <li><a href="#restaurants">Restaurants</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#">Track Order</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-outline" onclick="openAuth('login')">Sign In</button>
+    <button class="btn-fire" onclick="openAuth('signup')">Join Free</button>
+    <div class="cart-pill" onclick="openCart()">
+      <span>🛒</span>
+      <span>Cart</span>
+      <span class="cart-badge" id="cartCount">0</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HOME PAGE ═══ -->
+<div id="homePage" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow"><span class="pulse-dot"></span>Delivering to Dehradun</div>
+      <h1>EAT<br><span class="fire-word">FIRE,</span><br>FAST.</h1>
+      <p class="hero-desc">The city's boldest restaurants, delivered to your door in <strong>30 minutes</strong> — or it's on us.</p>
+      <div class="hero-actions">
+        <a href="#restaurants" class="cta-main">ORDER NOW →</a>
+        <span class="cta-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See how it works →</span>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="stat-n">200+</div><div class="stat-l">Restaurants</div></div>
+        <div class="hero-stat"><div class="stat-n">30m</div><div class="stat-l">Avg delivery</div></div>
+        <div class="hero-stat"><div class="stat-n">4.9★</div><div class="stat-l">Rated by city</div></div>
+        <div class="hero-stat"><div class="stat-n">50K+</div><div class="stat-l">Happy orders</div></div>
+      </div>
+    </div>
+
+    <div class="hero-cards">
+      <div class="live-chip"><span class="pulse-dot"></span>LIVE TRACKING ACTIVE</div>
+      <div class="float-card">
+        <div class="fc-emoji">🍕</div>
+        <div class="fc-info"><div class="fc-name">Margherita Pizza</div><div class="fc-sub">Pizza Palace · 25 min</div></div>
+        <div class="fc-price">₹349</div>
+      </div>
+      <div class="float-card">
+        <div class="fc-emoji">🍜</div>
+        <div class="fc-info"><div class="fc-name">Wok Noodles</div><div class="fc-sub">Dragon Bowl · 18 min</div></div>
+        <div class="fc-price">₹279</div>
+      </div>
+      <div class="float-card">
+        <div class="fc-emoji">🍔</div>
+        <div class="fc-info"><div class="fc-name">Smash Burger</div><div class="fc-sub">Bun & Grill · 20 min</div></div>
+        <div class="fc-price">₹399</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip">
+    <div class="marquee-inner">
+      <span class="marquee-item">🍕 PIZZA <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🍔 BURGERS <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🍛 BIRYANI <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🍜 NOODLES <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🍣 SUSHI <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🌮 TACOS <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🥗 BOWLS <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🧁 DESSERTS <span class="marquee-sep">✦</span></span>
+      <!-- duplicate for seamless loop -->
+      <span class="marquee-item">🍕 PIZZA <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🍔 BURGERS <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🍛 BIRYANI <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🍜 NOODLES <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🍣 SUSHI <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🌮 TACOS <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🥗 BOWLS <span class="marquee-sep">✦</span></span>
+      <span class="marquee-item">🧁 DESSERTS <span class="marquee-sep">✦</span></span>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <section class="section" style="padding-top:72px;">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Explore</div>
+        <h2 class="section-title">BY CRAVING</h2>
+      </div>
+      <span class="see-all">All cuisines →</span>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="openMenu('Pizza Palace','🍕','Italian')"><span class="cat-icon">🍕</span><div class="cat-name">PIZZA</div><div class="cat-count">34 spots</div></div>
+      <div class="cat-card" onclick="openMenu('Bun & Grill','🍔','Burgers')"><span class="cat-icon">🍔</span><div class="cat-name">BURGERS</div><div class="cat-count">28 spots</div></div>
+      <div class="cat-card" onclick="openMenu('Dragon Bowl','🍜','Chinese')"><span class="cat-icon">🍜</span><div class="cat-name">NOODLES</div><div class="cat-count">21 spots</div></div>
+      <div class="cat-card"><span class="cat-icon">🌮</span><div class="cat-name">MEXICAN</div><div class="cat-count">15 spots</div></div>
+      <div class="cat-card" onclick="openMenu('Tokyo Table','🍣','Japanese')"><span class="cat-icon">🍣</span><div class="cat-name">SUSHI</div><div class="cat-count">12 spots</div></div>
+      <div class="cat-card" onclick="openMenu('Spice Route','🍛','North Indian')"><span class="cat-icon">🍛</span><div class="cat-name">INDIAN</div><div class="cat-count">47 spots</div></div>
+      <div class="cat-card" onclick="openMenu('Green Bowl Co.','🥗','Healthy')"><span class="cat-icon">🥗</span><div class="cat-name">HEALTHY</div><div class="cat-count">19 spots</div></div>
+      <div class="cat-card"><span class="cat-icon">🧁</span><div class="cat-name">DESSERTS</div><div class="cat-count">23 spots</div></div>
+    </div>
+  </section>
+
+  <!-- PROMO BAND -->
+  <div class="promo-band">
+    <div class="promo-left">
+      <div class="promo-tag">⚡ Flash Deal — This Week Only</div>
+      <div class="promo-h">50% OFF<br>FIRST 3 ORDERS</div>
+      <div class="promo-p">No minimum. No conditions. Just great food.</div>
+    </div>
+    <div class="promo-code-box">
+      <div class="code-label">Your Code</div>
+      <div class="code-val">FLAMEDASH50</div>
+    </div>
+    <div class="promo-cta">
+      <button class="cta-main" onclick="openAuth('signup')">CLAIM NOW →</button>
+    </div>
+  </div>
+
+  <!-- RESTAURANTS -->
+  <section class="section" id="restaurants" style="padding-top:0;">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Featured</div>
+        <h2 class="section-title">TOP SPOTS</h2>
+      </div>
+      <span class="see-all">All restaurants →</span>
+    </div>
+    <div class="rest-grid">
+      <div class="rest-card" onclick="openMenu('Pizza Palace','🍕','Italian')">
+        <div class="rc-img" style="background:linear-gradient(135deg,#1a1010,#2a1510)">🍕</div>
+        <div class="rc-body"><div class="rc-promo">Free Delivery</div><div class="rc-name">Pizza Palace</div><div class="rc-meta"><span class="rc-rating">★ 4.8</span><span>·</span><span>25–35 min</span><span class="rc-tag">Italian</span></div></div>
+      </div>
+      <div class="rest-card" onclick="openMenu('Spice Route','🍛','North Indian')">
+        <div class="rc-img" style="background:linear-gradient(135deg,#0d1a10,#101a15)">🍛</div>
+        <div class="rc-body"><div class="rc-promo">20% Off</div><div class="rc-name">Spice Route</div><div class="rc-meta"><span class="rc-rating">★ 4.9</span><span>·</span><span>20–30 min</span><span class="rc-tag">North Indian</span></div></div>
+      </div>
+      <div class="rest-card" onclick="openMenu('Bun & Grill','🍔','Burgers')">
+        <div class="rc-img" style="background:linear-gradient(135deg,#1a1208,#1a1510)">🍔</div>
+        <div class="rc-body"><div class="rc-name">Bun & Grill</div><div class="rc-meta"><span class="rc-rating">★ 4.7</span><span>·</span><span>15–25 min</span><span class="rc-tag">Burgers</span></div></div>
+      </div>
+      <div class="rest-card" onclick="openMenu('Tokyo Table','🍣','Japanese')">
+        <div class="rc-img" style="background:linear-gradient(135deg,#0d0d1a,#101018)">🍣</div>
+        <div class="rc-body"><div class="rc-promo">New</div><div class="rc-name">Tokyo Table</div><div class="rc-meta"><span class="rc-rating">★ 4.8</span><span>·</span><span>30–40 min</span><span class="rc-tag">Japanese</span></div></div>
+      </div>
+      <div class="rest-card" onclick="openMenu('Green Bowl Co.','🥗','Healthy')">
+        <div class="rc-img" style="background:linear-gradient(135deg,#0a1a12,#0d180f)">🥗</div>
+        <div class="rc-body"><div class="rc-name">Green Bowl Co.</div><div class="rc-meta"><span class="rc-rating">★ 4.6</span><span>·</span><span>20–30 min</span><span class="rc-tag">Healthy</span></div></div>
+      </div>
+      <div class="rest-card" onclick="openMenu('Dragon Bowl','🍜','Chinese')">
+        <div class="rc-img" style="background:linear-gradient(135deg,#150d08,#1a1205)">🍜</div>
+        <div class="rc-body"><div class="rc-promo">Free Delivery</div><div class="rc-name">Dragon Bowl</div><div class="rc-meta"><span class="rc-rating">★ 4.9</span><span>·</span><span>18–28 min</span><span class="rc-tag">Chinese</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Process</div>
+        <h2 class="section-title">HOW IT<br>WORKS</h2>
+      </div>
+    </div>
+    <div class="how-grid">
+      <div class="how-card">
+        <span class="how-icon">📍</span>
+        <div class="how-num"><span class="how-num-inner">01</span>01</div>
+        <div class="how-title">SET LOCATION</div>
+        <div class="how-desc">Drop your pin. We'll surface the best restaurants delivering to you right now.</div>
+      </div>
+      <div class="how-card">
+        <span class="how-icon">🛒</span>
+        <div class="how-num"><span class="how-num-inner">02</span>02</div>
+        <div class="how-title">BUILD YOUR ORDER</div>
+        <div class="how-desc">Browse real menus, pick exactly what you want, customise every detail.</div>
+      </div>
+      <div class="how-card">
+        <span class="how-icon">⚡</span>
+        <div class="how-num"><span class="how-num-inner">03</span>03</div>
+        <div class="how-title">WE RIDE FAST</div>
+        <div class="how-desc">Track your rider live on the map. Hot, fresh, 30 minutes — or it's free.</div>
+      </div>
+      <div class="how-card">
+        <span class="how-icon">🔥</span>
+        <div class="how-num"><span class="how-num-inner">04</span>04</div>
+        <div class="how-title">EAT & EARN</div>
+        <div class="how-desc">Every order earns FlameDash points. Redeem for free meals and exclusive drops.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="logo" style="color:var(--cream);font-size:26px;">FLAME<span style="color:var(--fire);">DASH</span></span>
+        <p>Legendary food, delivered fast. The city's boldest restaurants, straight to your door.</p>
+      </div>
+      <div class="footer-col"><h4>Company</h4><a>About Us</a><a>Careers</a><a>Press</a><a>Blog</a></div>
+      <div class="footer-col"><h4>Partners</h4><a>List Restaurant</a><a>Become a Rider</a><a>Partner Support</a></div>
+      <div class="footer-col"><h4>Help</h4><a>How it works</a><a>Track Order</a><a>FAQs</a><a>Contact</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="logo" style="color:var(--cream);font-size:18px;">FLAME<span style="color:var(--fire);">DASH</span></span>
+      <span class="footer-copy">© 2026 FLAMEDASH — ALL RIGHTS RESERVED</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══ MENU PAGE ═══ -->
+<div id="menuPage" class="page">
+  <div class="menu-hero">
+    <button class="mh-back" onclick="showPage('home')">← BACK</button>
+    <div class="mh-emoji" id="menuEmoji">🍕</div>
+    <div class="mh-info">
+      <h1 id="menuName">PIZZA PALACE</h1>
+      <div class="mh-meta">
+        <span class="mh-rating">★ 4.8 (312 reviews)</span>
+        <span>·</span><span>25–35 min</span>
+        <span>·</span><span>Free delivery over ₹299</span>
+        <span class="mh-badge" id="menuCuisine">ITALIAN</span>
+      </div>
+    </div>
+  </div>
+  <div class="menu-body">
+    <nav class="menu-sidebar">
+      <div class="msb-label">Menu</div>
+      <ul class="msb-list">
+        <li class="msb-item active" onclick="navTo('s-starters',this)">Starters</li>
+        <li class="msb-item" onclick="navTo('s-mains',this)">Main Course</li>
+        <li class="msb-item" onclick="navTo('s-sides',this)">Sides</li>
+        <li class="msb-item" onclick="navTo('s-drinks',this)">Drinks</li>
+        <li class="msb-item" onclick="navTo('s-desserts',this)">Desserts</li>
+      </ul>
+    </nav>
+    <div class="menu-cats">
+      <div id="s-starters">
+        <div class="mc-title">STARTERS</div>
+        <div class="menu-items-list">
+          <div class="mi"><div class="mi-emo">🥗</div><div class="mi-info"><div class="mi-name">Garden Fresh Salad</div><div class="mi-desc">Crispy greens, cherry tomatoes, cucumber, olives, house dressing</div><div class="mi-tags"><span class="itag t-veg">Veg</span></div></div><div class="mi-right"><div class="mi-price">₹199</div><button class="mi-add" onclick="addToCart('Garden Salad',199,'🥗',this)">+ ADD</button></div></div>
+          <div class="mi"><div class="mi-emo">🍗</div><div class="mi-info"><div class="mi-name">Crispy Chicken Wings</div><div class="mi-desc">6 wings in smoky BBQ glaze, ranch dip on the side</div><div class="mi-tags"><span class="itag t-best">Bestseller</span><span class="itag t-spicy">Spicy</span></div></div><div class="mi-right"><div class="mi-price">₹349</div><button class="mi-add" onclick="addToCart('Chicken Wings',349,'🍗',this)">+ ADD</button></div></div>
+          <div class="mi"><div class="mi-emo">🧀</div><div class="mi-info"><div class="mi-name">Garlic Cheese Bread</div><div class="mi-desc">Toasted sourdough, roasted garlic butter, melted mozzarella</div><div class="mi-tags"><span class="itag t-veg">Veg</span><span class="itag t-best">Bestseller</span></div></div><div class="mi-right"><div class="mi-price">₹249</div><button class="mi-add" onclick="addToCart('Garlic Bread',249,'🧀',this)">+ ADD</button></div></div>
+        </div>
+      </div>
+      <div id="s-mains">
+        <div class="mc-title">MAIN COURSE</div>
+        <div class="menu-items-list">
+          <div class="mi"><div class="mi-emo">🍕</div><div class="mi-info"><div class="mi-name">Margherita Pizza</div><div class="mi-desc">San Marzano tomato, fresh mozzarella, basil. 10 inch.</div><div class="mi-tags"><span class="itag t-veg">Veg</span><span class="itag t-best">Bestseller</span></div></div><div class="mi-right"><div class="mi-price">₹349</div><button class="mi-add" onclick="addToCart('Margherita Pizza',349,'🍕',this)">+ ADD</button></div></div>
+          <div class="mi"><div class="mi-emo">🍕</div><div class="mi-info"><div class="mi-name">BBQ Chicken Pizza</div><div class="mi-desc">Smoky BBQ, grilled chicken, red onions, jalapeños, cheddar. 10 inch.</div><div class="mi-tags"><span class="itag t-spicy">Spicy</span><span class="itag t-best">Bestseller</span></div></div><div class="mi-right"><div class="mi-price">₹449</div><button class="mi-add" onclick="addToCart('BBQ Chicken Pizza',449,'🍕',this)">+ ADD</button></div></div>
+          <div class="mi"><div class="mi-emo">🍝</div><div class="mi-info"><div class="mi-name">Spaghetti Arrabbiata</div><div class="mi-desc">Al dente spaghetti in fiery tomato garlic sauce, fresh parsley</div><div class="mi-tags"><span class="itag t-veg">Veg</span><span class="itag t-spicy">Spicy</span></div></div><div class="mi-right"><div class="mi-price">₹319</div><button class="mi-add" onclick="addToCart('Spaghetti',319,'🍝',this)">+ ADD</button></div></div>
+          <div class="mi"><div class="mi-emo">🥩</div><div class="mi-info"><div class="mi-name">Pesto Pasta</div><div class="mi-desc">Penne, house basil pesto, grilled chicken breast, sun-dried tomatoes</div><div class="mi-tags"><span class="itag t-best">Bestseller</span></div></div><div class="mi-right"><div class="mi-price">₹399</div><button class="mi-add" onclick="addToCart('Pesto Pasta',399,'🥩',this)">+ ADD</button></div></div>
+        </div>
+      </div>
+      <div id="s-sides">
+        <div class="mc-title">SIDES</div>
+        <div class="menu-items-list">
+          <div class="mi"><div class="mi-emo">🍟</div><div class="mi-info"><div class="mi-name">Parmesan Fries</div><div class="mi-desc">Crispy fries, parmesan, herbs, garlic aioli</div><div class="mi-tags"><span class="itag t-veg">Veg</span></div></div><div class="mi-right"><div class="mi-price">₹179</div><button class="mi-add" onclick="addToCart('Parmesan Fries',179,'🍟',this)">+ ADD</button></div></div>
+          <div class="mi"><div class="mi-emo">🫙</div><div class="mi-info"><div class="mi-name">Dipping Sauce</div><div class="mi-desc">Marinara, ranch, garlic aioli, or BBQ — your pick</div><div class="mi-tags"><span class="itag t-veg">Veg</span></div></div><div class="mi-right"><div class="mi-price">₹49</div><button class="mi-add" onclick="addToCart('Dipping Sauce',49,'🫙',this)">+ ADD</button></div></div>
+        </div>
+      </div>
+      <div id="s-drinks">
+        <div class="mc-title">DRINKS</div>
+        <div class="menu-items-list">
+          <div class="mi"><div class="mi-emo">🥤</div><div class="mi-info"><div class="mi-name">Classic Lemonade</div><div class="mi-desc">Fresh-squeezed, lightly sweetened. 400ml</div><div class="mi-tags"><span class="itag t-veg">Veg</span></div></div><div class="mi-right"><div class="mi-price">₹99</div><button class="mi-add" onclick="addToCart('Lemonade',99,'🥤',this)">+ ADD</button></div></div>
+          <div class="mi"><div class="mi-emo">🧃</div><div class="mi-info"><div class="mi-name">Craft Soda</div><div class="mi-desc">Seasonal flavours, 330ml can</div><div class="mi-tags"><span class="itag t-veg">Veg</span></div></div><div class="mi-right"><div class="mi-price">₹129</div><button class="mi-add" onclick="addToCart('Craft Soda',129,'🧃',this)">+ ADD</button></div></div>
+        </div>
+      </div>
+      <div id="s-desserts">
+        <div class="mc-title">DESSERTS</div>
+        <div class="menu-items-list">
+          <div class="mi"><div class="mi-emo">🍮</div><div class="mi-info"><div class="mi-name">Tiramisu</div><div class="mi-desc">Espresso-soaked ladyfingers, mascarpone cream, dusted cocoa</div><div class="mi-tags"><span class="itag t-veg">Veg</span><span class="itag t-best">Bestseller</span></div></div><div class="mi-right"><div class="mi-price">₹229</div><button class="mi-add" onclick="addToCart('Tiramisu',229,'🍮',this)">+ ADD</button></div></div>
+          <div class="mi"><div class="mi-emo">🍫</div><div class="mi-info"><div class="mi-name">Molten Lava Cake</div><div class="mi-desc">Warm dark chocolate, gooey centre, vanilla ice cream</div><div class="mi-tags"><span class="itag t-veg">Veg</span></div></div><div class="mi-right"><div class="mi-price">₹259</div><button class="mi-add" onclick="addToCart('Lava Cake',259,'🍫',this)">+ ADD</button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cd-head">
+    <h3>YOUR CART</h3>
+    <button class="x-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cd-body" id="cartBody">
+    <div class="cd-empty"><div class="cd-empty-icon">🛒</div><p>Your cart is empty.<br>Add something legendary.</p></div>
+  </div>
+  <div class="cd-foot" id="cartFoot" style="display:none;">
+    <div class="sum-row"><span>SUBTOTAL</span><span id="subtotal">₹0</span></div>
+    <div class="sum-row"><span>DELIVERY</span><span>₹49</span></div>
+    <div class="sum-row"><span>PLATFORM FEE</span><span>₹5</span></div>
+    <div class="sum-row tot"><span>TOTAL</span><span id="cartTotal">₹54</span></div>
+    <button class="checkout-btn" onclick="openAuth('signup')">CHECKOUT →</button>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authOverlay" onclick="handleMO(event)">
+  <div class="modal">
+    <button class="modal-x" onclick="closeAuth()">✕</button>
+    <div class="modal-logo">FLAME<span>DASH</span></div>
+    <h2 id="aTitle">WELCOME BACK</h2>
+    <p class="modal-sub" id="aSub">Sign in to track orders and earn rewards.</p>
+    <div class="auth-tabs">
+      <button class="a-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+      <button class="a-tab" id="tabSignup" onclick="switchTab('signup')">Join Free</button>
+    </div>
+    <div id="fLogin">
+      <button class="g-btn"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg> CONTINUE WITH GOOGLE</button>
+      <div class="divider">OR</div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" placeholder="you@example.com"></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" type="password" placeholder="••••••••"></div>
+      <button class="fs">SIGN IN</button>
+      <div class="auth-note"><a>Forgot password?</a></div>
+    </div>
+    <div id="fSignup" style="display:none;">
+      <button class="g-btn"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg> SIGN UP WITH GOOGLE</button>
+      <div class="divider">OR</div>
+      <div class="fg"><label class="fl">Full Name</label><input class="fi" type="text" placeholder="Your name"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" placeholder="you@example.com"></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" type="password" placeholder="Create a password"></div>
+      <button class="fs">CREATE ACCOUNT</button>
+      <div class="auth-note">Already a member? <a onclick="switchTab('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('a,button,[onclick],.cat-card,.rest-card,.float-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='52px';ring.style.height='52px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';ring.style.width='36px';ring.style.height='36px';});
+});
+
+// PAGES
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(page==='home'?'homePage':'menuPage').classList.add('active');
+  window.scrollTo(0,0);
+}
+function openMenu(name,emoji,cuisine){
+  document.getElementById('menuName').textContent=name.toUpperCase();
+  document.getElementById('menuEmoji').textContent=emoji;
+  document.getElementById('menuCuisine').textContent=cuisine.toUpperCase();
+  showPage('menu');
+}
+function navTo(id,el){
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.msb-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// CART
+let cart=[];
+function addToCart(name,price,emoji,btn){
+  const ex=cart.find(i=>i.name===name);
+  if(ex){ex.qty++;}else{cart.push({name,price,emoji,qty:1});}
+  btn.textContent='ADDED ✓';btn.classList.add('added');
+  setTimeout(()=>{btn.textContent='+ ADD';btn.classList.remove('added');},1500);
+  renderCart();updateCount();
+}
+function renderCart(){
+  const body=document.getElementById('cartBody');
+  const foot=document.getElementById('cartFoot');
+  if(!cart.length){
+    body.innerHTML='<div class="cd-empty"><div class="cd-empty-icon">🛒</div><p>Your cart is empty.<br>Add something legendary.</p></div>';
+    foot.style.display='none';return;
+  }
+  foot.style.display='block';
+  body.innerHTML=cart.map((it,i)=>`
+    <div class="cd-item">
+      <div class="cdi-e">${it.emoji}</div>
+      <div class="cdi-info"><div class="cdi-name">${it.name}</div><div class="cdi-price">₹${it.price*it.qty}</div></div>
+      <div class="cdi-qty">
+        <button class="q-btn" onclick="chgQty(${i},-1)">−</button>
+        <span class="q-n">${it.qty}</span>
+        <button class="q-btn" onclick="chgQty(${i},1)">+</button>
+      </div>
+    </div>`).join('');
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('subtotal').textContent='₹'+sub;
+  document.getElementById('cartTotal').textContent='₹'+(sub+54);
+}
+function chgQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);renderCart();updateCount();}
+function updateCount(){document.getElementById('cartCount').textContent=cart.reduce((s,i)=>s+i.qty,0);}
+function openCart(){document.getElementById('cartOverlay').classList.add('open');document.getElementById('cartDrawer').classList.add('open');document.body.style.overflow='hidden';}
+function closeCart(){document.getElementById('cartOverlay').classList.remove('open');document.getElementById('cartDrawer').classList.remove('open');document.body.style.overflow='';}
+
+// AUTH
+function openAuth(tab){document.getElementById('authOverlay').classList.add('open');document.body.style.overflow='hidden';switchTab(tab);}
+function closeAuth(){document.getElementById('authOverlay').classList.remove('open');document.body.style.overflow='';}
+function handleMO(e){if(e.target===document.getElementById('authOverlay'))closeAuth();}
+function switchTab(tab){
+  const l=tab==='login';
+  document.getElementById('tabLogin').classList.toggle('active',l);
+  document.getElementById('tabSignup').classList.toggle('active',!l);
+  document.getElementById('fLogin').style.display=l?'block':'none';
+  document.getElementById('fSignup').style.display=l?'none':'block';
+  document.getElementById('aTitle').textContent=l?'WELCOME BACK':'JOIN FLAMEDASH';
+  document.getElementById('aSub').textContent=l?'Sign in to track orders and earn rewards.':'Create an account and get 50% off your first order.';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeAuth();}});
+</script>
+</body>
+</html>
